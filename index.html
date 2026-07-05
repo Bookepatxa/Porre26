@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Porré Le Tour 4.0</title>
+    <style>
+        :root {
+            --tour-yellow: #ffdd00;
+            --tour-black: #1a1a1a;
+            --tour-gray: #f4f4f4;
+            --text-color: #333;
+            --gold: #ffd700;
+            --silver: #c0c0c0;
+            --bronze: #cd7f32;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--tour-gray);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        header {
+            text-align: center;
+            border-bottom: 5px solid var(--tour-yellow);
+            padding-bottom: 15px;
+            background-color: var(--tour-black);
+            color: #fff;
+            margin: -30px -30px 0 -30px;
+            border-top-left-radius: 8px;
+            border-top-right-radius: 8px;
+            padding-top: 20px;
+        }
+
+        header h1 { margin: 0; font-size: 24px; text-transform: uppercase; letter-spacing: 1px; }
+        header p { margin: 5px 0 0 0; color: var(--tour-yellow); font-weight: bold; }
+
+        .tab-bar {
+            display: flex;
+            background: var(--tour-black);
+            margin: 0 -30px 30px -30px;
+            border-bottom: 3px solid #333;
+        }
+
+        .tab-btn {
+            flex: 1;
+            background: none;
+            border: none;
+            color: #aaa;
+            padding: 15px;
+            font-size: 16px;
+            font-weight: bold;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+        }
+
+        .tab-btn:hover { color: #fff; background: #252525; }
+        .tab-btn.active { color: var(--tour-black); background: var(--tour-yellow); }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        .form-group { margin-bottom: 20px; max-width: 500px; }
+        label { display: block; font-weight: bold; margin-bottom: 8px; }
+        select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; font-size: 16px; }
+        
+        #seccion-etapa {
+            display: none;
+            background: #fff8d4;
+            padding: 15px;
+            border-radius: 4px;
+            border-left: 5px solid var(--tour-yellow);
+        }
+
+        .panel-corredores { margin-top: 30px; }
+        .titulo-panel {
+            background: var(--tour-black);
+            color: #fff;
+            padding: 12px 20px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .contador-seleccionados {
+            background: var(--tour-yellow);
+            color: var(--tour-black);
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .equipos-grid { display: grid; grid-template-columns: 1fr; gap: 20px; padding: 5px; }
+        @media (min-width: 768px) { .equipos-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (min-width: 1024px) { .equipos-grid { grid-template-columns: repeat(3, 1fr); } }
+
+        .equipo-card { background: #fff; border: 1px solid #e0e0e0; border-radius: 6px; padding: 15px; box-shadow: 0 2px 6px rgba(0,0,0,0.04); display: flex; flex-direction: column; }
+        .equipo-card h4 { margin: 0 0 12px 0; padding-bottom: 8px; border-bottom: 2px solid var(--tour-yellow); font-size: 15px; color: #1a1a1a; font-weight: bold; }
+        .equipo-body { display: flex; align-items: center; gap: 15px; flex-grow: 1; }
+        .equipo-maillot { width: 85px; height: auto; object-fit: contain; flex-shrink: 0; }
+        .corredores-lista { display: flex; flex-direction: column; gap: 6px; flex-grow: 1; }
+        
+        .corredor-item { display: flex; align-items: center; font-size: 13px; font-weight: 500; cursor: pointer; line-height: 1.2; }
+        .corredor-item input { margin-right: 8px; cursor: pointer; }
+        .dorsal { color: #666; font-weight: bold; margin-right: 6px; font-size: 11px; background: #e6e6e6; padding: 2px 5px; border-radius: 3px; min-width: 16px; text-align: center; }
+
+        button[type="submit"] {
+            width: 100%; background-color: var(--tour-yellow); color: var(--tour-black); border: none; padding: 15px;
+            font-size: 18px; font-weight: bold; text-transform: uppercase; border-radius: 4px; cursor: pointer; margin-top: 30px; transition: background 0.2s;
+        }
+        button[type="submit"]:hover { background-color: #e6c600; }
+
+        /* RESULTADOS */
+        .dashboard-grid { display: grid; grid-template-columns: 1fr; gap: 30px; }
+        @media (min-width: 900px) { .dashboard-grid { grid-template-columns: 1.2fr 0.8fr; } }
+
+        .columna { background: #ffffff; border: 1px solid #e0e0e0; border-radius: 6px; padding: 20px; box-shadow: 0 2px 5px rgba(0,0,0,0.02); }
+        .columna h2 { margin-top: 0; font-size: 18px; text-transform: uppercase; border-bottom: 3px solid var(--tour-yellow); padding-bottom: 8px; color: var(--tour-black); }
+
+        .tabla-clasificacion { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        .tabla-clasificacion th, .tabla-clasificacion td { padding: 12px 15px; text-align: left; border-bottom: 1px solid #eee; }
+        .tabla-clasificacion th { background-color: var(--tour-black); color: #fff; font-size: 14px; text-transform: uppercase; }
+        .tabla-clasificacion tr:hover { background-color: #fafafa; }
+
+        .posicion { font-weight: bold; display: inline-block; width: 24px; height: 24px; line-height: 24px; text-align: center; border-radius: 50%; }
+        .pos-1 { background-color: var(--gold); color: #000; }
+        .pos-2 { background-color: var(--silver); color: #000; }
+        .pos-3 { background-color: var(--bronze); color: #fff; }
+        .puntos-celda { font-weight: bold; font-size: 16px; color: var(--tour-black); }
+
+        .lista-etapas { display: flex; flex-direction: column; gap: 10px; max-height: 600px; overflow-y: auto; padding-right: 5px; }
+        .etapa-card { background: var(--tour-gray); border-left: 4px solid #ccc; padding: 12px; border-radius: 4px; display: flex; justify-content: space-between; align-items: center; }
+        .etapa-card.celebrada { border-left-color: #4CAF50; }
+        .etapa-info h4 { margin: 0 0 4px 0; font-size: 14px; }
+        .etapa-info p { margin: 0; font-size: 12px; color: #666; }
+        .etapa-ganadores-bloque { display: flex; flex-direction: column; gap: 4px; align-items: flex-end; }
+        .etapa-ganador { font-size: 12px; font-weight: bold; background: #fff; padding: 4px 8px; border-radius: 4px; border: 1px solid #ddd; white-space: nowrap; }
+        .etapa-maillot { font-size: 12px; font-weight: bold; background: #fffde6; padding: 4px 8px; border-radius: 4px; border: 1px solid #ffe600; white-space: nowrap; }
+
+        .loading-section { text-align: center; font-size: 18px; font-weight: bold; padding: 4px; color: #666; }
+
+        /* Contenedor del estado de carga */
+        .loading-contenedor {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 30px;
+            gap: 15px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        /* El Spinner animado con el amarillo del Tour */
+        .spinner-tour {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #e0e0e0;
+            border-top: 4px solid #ffdd00; /* Amarillo Tour de Francia */
+            border-radius: 50%;
+            animation: girarSpinner 1s linear infinite;
+        }
+
+        /* Animación de rotación */
+        @keyframes girarSpinner {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Porré Le Tour 4.0</h1>
+        <p>&copy; by M.O.D. (Modernas Organizaciones Deportivas) Pako</p>
+    </header>
+
+    <div class="tab-bar">
+        <button class="tab-btn active" data-tab="apuestas" onclick="cambiarPestaña('apuestas')">Nueva Apuesta</button>
+        <button class="tab-btn" data-tab="resultados" onclick="cambiarPestaña('resultados')">Ver Resultados</button>
+    </div>
+
+    <!-- PESTAÑA 1: APUESTAS -->
+    <div id="tab-apuestas" class="tab-content active">
+        <div id="loading-apuestas" class="loading-contenedor">
+            <div class="spinner-tour"></div>
+            <span>Cargando datos del Tour (Equipos y Etapas)...</span>
+        </div>
+                
+        <form id="form-apuestas" style="display: none;">
+            <div class="form-group">
+                <label for="select-apostante">¿Quién eres? (Selecciona tu Nick):</label>
+                <select id="select-apostante" required>
+                    <option value="">-- Selecciona tu Nick --</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="select-tipo-apuesta">Tipo de Apuesta:</label>
+                <select id="select-tipo-apuesta" required onchange="controlarTipoApuesta(this.value)">
+                    <option value="">-- Selecciona Tipo --</option>
+                    <option value="etapa">Ganador de Etapa</option>
+                    <option value="general">Clasificación General</option>
+                </select>
+            </div>
+
+            <div class="form-group" id="seccion-etapa">
+                <label for="select-etapa">Selecciona la Etapa (Solo etapas no celebradas):</label>
+                <select id="select-etapa">
+                    <option value="">-- Selecciona Etapa --</option>
+                </select>
+            </div>
+
+            <div class="titulo-panel">
+                <span>Elige tus corredores (Selecciona 10)</span>
+                <div style="display: flex; gap: 12px; align-items: center;">
+                    <!-- El type="button" es obligatorio para que no envíe el formulario por error -->
+                    <button type="button" onclick="seleccionarAlAzar()" style="background: #fff; color: var(--tour-black); border: none; padding: 5px 12px; border-radius: 4px; font-weight: bold; font-size: 13px; cursor: pointer; transition: background 0.2s;">
+                        🎲 Aleatorio
+                    </button>
+                    <span class="contador-seleccionados" id="contador">0 / 10</span>
+                </div>
+            </div>
+
+            <div id="contenedor-equipos" class="equipos-grid"></div>
+
+            <button type="submit">Enviar mi Apuesta</button>
+        </form>
+    </div>
+
+    <!-- PESTAÑA 2: RESULTADOS -->
+    <div id="tab-resultados" class="tab-content">
+        <div id="loading-resultados" class="loading-section" style="display: none;">Actualizando clasificación...</div>
+        
+        <div class="dashboard-grid" id="dashboard-resultados">
+            <div class="columna">
+                <h2>Clasificación General</h2>
+                <table class="tabla-clasificacion">
+                    <thead>
+                        <tr>
+                            <th style="width: 60px;">Pos</th>
+                            <th>Apostante (Nick)</th>
+                            <th style="text-align: right;">Puntos</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabla-body-resultados"></tbody>
+                </table>
+            </div>
+
+            <div class="columna">
+                <h2>Estado de las Etapas</h2>
+                <div class="lista-etapas" id="contenedor-etapas"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    //const API_URL = "<?= apiUrl ?>"; 
+    const API_URL = "https://script.google.com/macros/s/AKfycby5dO-VFpDkXaZmarfSBE5ARRv0nyC6lfTFnqvGBcpb3yGE7JsouNW4RvEVZ7ClVUkSeQ/exec";
+    const MAX_CORREDORES = 10;
+    const LIMITE_APUESTAS_GENERALES = new Date('2026-07-11T23:59:59');
+
+    let datosGlobales = {};
+    let corredoresSeleccionados = [];
+
+    function cambiarPestaña(tabName) {
+        document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+
+        document.getElementById(`tab-${tabName}`).classList.add('active');
+        document.querySelector(`[data-tab="${tabName}"]`).classList.add('active');
+
+        if(tabName === 'resultados') {
+            cargarResultadosServidor();
+        }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+        fetch(`${API_URL}?action=getFormSetup`)
+            .then(res => res.json())
+            .then(response => {
+                if(response.success) {
+                    datosGlobales = response.data;
+                    inicializarFormulario();
+                } else {
+                    alert("Error al inicializar formulario: " + response.message);
+                }
+            }).catch(err => console.error("Error enlace backend:", err));
+    });
+
+    function inicializarFormulario() {
+      document.getElementById('loading-apuestas').style.display = 'none';
+      document.getElementById('form-apuestas').style.display = 'block';
+
+      // ====== CONTROL DE TIEMPO AUTOMÁTICO ======
+      const ahora = new Date();
+      if (ahora > LIMITE_APUESTAS_GENERALES) {
+          const selectTipo = document.getElementById('select-tipo-apuesta');
+          for (let i = selectTipo.options.length - 1; i >= 0; i--) {
+              const opt = selectTipo.options[i];
+              if (opt.value === 'general' || opt.value === 'montaña' || opt.value === 'farolillo rojo') {
+                  selectTipo.remove(i);
+              }
+          }
+      }
+
+      const selectApostante = document.getElementById('select-apostante');
+      datosGlobales.apostantes.forEach(ap => {
+          let opt = document.createElement('option');
+          opt.value = ap.codigo_apostante;
+          opt.textContent = ap.nick;
+          selectApostante.appendChild(opt);
+      });
+
+      // ====== CAMBIO 1: FILTRAR ETAPA DE HOY Y ANTERIORES ======
+      const selectEtapa = document.getElementById('select-etapa');
+      // Forzamos la fecha de hoy en formato YYYY-MM-DD usando la hora local de España
+      const hoyStr = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Madrid' }).format(ahora);
+      
+      datosGlobales.etapas.forEach(etapa => {
+          if (parseInt(etapa.numero_etapa) === 1) return;
+
+          // Condición corregida: estrictamente mayor (>) para excluir la etapa de hoy
+          if (etapa.fecha > hoyStr) {
+              let opt = document.createElement('option');
+              opt.value = etapa.numero_etapa;
+              opt.textContent = `Etapa ${etapa.numero_etapa} (${etapa.fecha}) [Pond: x${etapa.ponderacion}]`;
+              selectEtapa.appendChild(opt);
+          }
+      });
+
+      // ====== CAMBIO 2: MARCAR CORREDORES RETIRADOS ======
+      const contenedorEquipos = document.getElementById('contenedor-equipos');
+      contenedorEquipos.innerHTML = "";
+      datosGlobales.equipos.forEach(equipo => {
+          let equipoCard = document.createElement('div');
+          equipoCard.className = 'equipo-card';
+          let urlMaillot = equipo.camiseta_equipo || "https://placehold.co/85x110/f4f4f4/666666?text=Jersey";
+
+          let tarjetaHTML = `
+              <h4>${equipo.nombre_equipo}</h4>
+              <div class="equipo-body">
+                  <img src="${urlMaillot}" alt="Maillot ${equipo.nombre_equipo}" class="equipo-maillot">
+                  <div class="corredores-lista">
+          `;
+
+          let corredoresDelEquipo = datosGlobales.corredores.filter(c => c.codigo_equipo === equipo.codigo_equipo);
+          corredoresDelEquipo.forEach(corredor => {
+              // Comprobamos si el corredor está retirado (activo === false o "FALSE")
+              const estaRetirado = corredor.activo === false || String(corredor.activo).trim().toUpperCase() === 'FALSE';
+
+              if (estaRetirado) {
+                  // Si está retirado: se muestra tachado, en gris, con un aviso y el checkbox deshabilitado
+                  tarjetaHTML += `
+                      <label class="corredor-item" style="color: #a0a0a0; text-decoration: line-through;" title="Corredor Retirado">
+                          <input type="checkbox" value="${corredor.codigo_corredor}" disabled>
+                          <span class="dorsal" style="background: #d6d6d6; color: #888;">${corredor.dorsal}</span>
+                          <span>${corredor.nombre_corredor} ❌</span>
+                      </label>
+                  `;
+              } else {
+                  // Si está activo: se muestra normal
+                  tarjetaHTML += `
+                      <label class="corredor-item">
+                          <input type="checkbox" value="${corredor.codigo_corredor}" onchange="gestionarSeleccion(this)">
+                          <span class="dorsal">${corredor.dorsal}</span>
+                          <span>${corredor.nombre_corredor}</span>
+                      </label>
+                  `;
+              }
+          });
+
+          tarjetaHTML += `</div></div>`;
+          equipoCard.innerHTML = tarjetaHTML;
+          contenedorEquipos.appendChild(equipoCard);
+      });
+    }
+
+    function controlarTipoApuesta(valor) {
+        const seccionEtapa = document.getElementById('seccion-etapa');
+        const selectEtapa = document.getElementById('select-etapa');
+        if(valor === 'etapa') {
+            seccionEtapa.style.display = 'block';
+            selectEtapa.required = true;
+        } else {
+            seccionEtapa.style.display = 'none';
+            selectEtapa.required = false;
+            selectEtapa.value = '';
+        }
+    }
+
+    function gestionarSeleccion(checkbox) {
+        if(checkbox.checked) {
+            if(corredoresSeleccionados.length >= MAX_CORREDORES) {
+                checkbox.checked = false;
+                alert(`Solo puedes seleccionar un máximo de ${MAX_CORREDORES} corredores.`);
+                return;
+            }
+            corredoresSeleccionados.push(checkbox.value);
+        } else {
+            corredoresSeleccionados = corredoresSeleccionados.filter(id => id !== checkbox.value);
+        }
+        document.getElementById('contador').textContent = `${corredoresSeleccionados.length} / ${MAX_CORREDORES}`;
+    }
+
+    document.getElementById('form-apuestas').addEventListener('submit', (e) => {
+        e.preventDefault();
+
+        if(corredoresSeleccionados.length === 0) {
+            alert("Debes seleccionar al menos 1 corredor.");
+            return;
+        }
+
+        const tipoApuesta = document.getElementById('select-tipo-apuesta').value;
+        const etapaOGeneral = tipoApuesta === 'etapa' ? document.getElementById('select-etapa').value : 'General';
+
+        const payload = {
+            codigoApostante: document.getElementById('select-apostante').value,
+            tipoApuesta: tipoApuesta,
+            etapaOGeneral: etapaOGeneral,
+            corredor1: corredoresSeleccionados[0] || "",
+            corredor2: corredoresSeleccionados[1] || "",
+            corredor3: corredoresSeleccionados[2] || "",
+            corredor4: corredoresSeleccionados[3] || "",
+            corredor5: corredoresSeleccionados[4] || "",
+            corredor6: corredoresSeleccionados[5] || "",
+            corredor7: corredoresSeleccionados[6] || "",
+            corredor8: corredoresSeleccionados[7] || "",
+            corredor9: corredoresSeleccionados[8] || "",
+            corredor10: corredoresSeleccionados[9] || ""
+        };
+
+        const btn = e.target.querySelector('button');
+        btn.disabled = true;
+        btn.textContent = "Enviando apuesta...";
+
+        fetch(API_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        })
+        .then(() => {
+            alert("¡Apuesta registrada con éxito!");
+            document.getElementById('form-apuestas').reset();
+            corredoresSeleccionados = [];
+            document.getElementById('seccion-etapa').style.display = 'none';
+            document.getElementById('select-etapa').required = false;
+            document.getElementById('contador').textContent = `0 / ${MAX_CORREDORES}`;
+            btn.disabled = false;
+            btn.textContent = "Enviar mi Apuesta";
+        })
+        .catch(err => {
+            console.error(err);
+            alert("Error al guardar apuesta.");
+            btn.disabled = false;
+            btn.textContent = "Enviar mi Apuesta";
+        });
+    });
+
+    function cargarResultadosServidor() {
+        const loading = document.getElementById('loading-resultados');
+        const dashboard = document.getElementById('dashboard-resultados');
+        
+        loading.style.display = 'block';
+        dashboard.style.opacity = '0.4';
+
+        fetch(`${API_URL}?action=getResults`)
+            .then(res => res.json())
+            .then(response => {
+                loading.style.display = 'none';
+                dashboard.style.opacity = '1';
+                if(response.success) {
+                    renderizarResultados(response.data);
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                loading.style.display = 'none';
+                dashboard.style.opacity = '1';
+            });
+    }
+
+    function renderizarResultados(data) {
+        const tbody = document.getElementById('tabla-body-resultados');
+        tbody.innerHTML = "";
+        data.clasificacionApostantes.forEach((apostante, index) => {
+            const pos = index + 1;
+            let clasePos = "posicion";
+            if(pos === 1) clasePos += " pos-1";
+            if(pos === 2) clasePos += " pos-2";
+            if(pos === 3) clasePos += " pos-3";
+
+            let fila = document.createElement('tr');
+            fila.innerHTML = `
+                <td><span class="${clasePos}">${pos}º</span></td>
+                <td><strong>${apostante.nick || 'Sin Nick'}</strong></td>
+                <td style="text-align: right;" class="puntos-celda">${apostante.puntos_conseguidos || 0} pts</td>
+            `;
+            tbody.appendChild(fila);
+        });
+
+        const contenedorEtapas = document.getElementById('contenedor-etapas');
+        contenedorEtapas.innerHTML = "";
+        data.etapasResultados.forEach(etapa => {
+            // CAMBIO 1: Eliminar la Etapa 1 de la lista visual de resultados
+            if (parseInt(etapa.numero_etapa) === 1) return;
+
+            let card = document.createElement('div');
+            
+            // Validaciones de contenido para el Ganador (Columna F) y el Maillot Amarillo (Columna G)
+            const tieneGanador = etapa.ganador && etapa.ganador.toString().trim() !== "";
+            const tieneMaillot = etapa.maillot_amarillo && etapa.maillot_amarillo.toString().trim() !== "";
+            
+            card.className = `etapa-card ${tieneGanador ? 'celebrada' : ''}`;
+            
+            // CAMBIO 2: Renderizar Ganador de Etapa y Maillot Amarillo juntos
+            card.innerHTML = `
+                <div class="etapa-info">
+                    <h4>Etapa ${etapa.numero_etapa}</h4>
+                    <p>Fecha: ${etapa.fecha || 'TBD'}</p>
+                </div>
+                <div class="etapa-ganadores-bloque">
+                    <div class="etapa-ganador">
+                        ${tieneGanador ? `🏆 ${etapa.ganador}` : "🏆 ⏳ Pendiente"}
+                    </div>
+                    <div class="etapa-maillot">
+                        ${tieneMaillot ? `🟡 ${etapa.maillot_amarillo}` : "🟡 ⏳ Pendiente"}
+                    </div>
+                </div>
+            `;
+            contenedorEtapas.appendChild(card);
+        });
+    }
+
+    function seleccionarAlAzar() {
+      // MODIFICADO: Añadimos :not([disabled]) para ignorar a los retirados
+      const todosLosCheckboxes = Array.from(document.querySelectorAll('#contenedor-equipos input[type="checkbox"]:not([disabled])'));
+      
+      if (todosLosCheckboxes.length === 0) {
+          alert("Espera a que terminen de cargar los equipos.");
+          return;
+      }
+
+      // El resto de la función se queda exactamente igual...
+      todosLosCheckboxes.forEach(chk => chk.checked = false);
+      corredoresSeleccionados = [];
+      const bolsaCorredores = [...todosLosCheckboxes];
+
+      while (corredoresSeleccionados.length < MAX_CORREDORES && bolsaCorredores.length > 0) {
+          const indiceAzar = Math.floor(Math.random() * bolsaCorredores.length);
+          const checkboxElegido = bolsaCorredores.splice(indiceAzar, 1)[0];
+          
+          checkboxElegido.checked = true;
+          corredoresSeleccionados.push(checkboxElegido.value);
+      }
+
+      document.getElementById('contador').textContent = `${corredoresSeleccionados.length} / ${MAX_CORREDORES}`;
+    }
+</script>
+
+</body>
+</html>
